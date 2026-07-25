@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample App</title>
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --accent-1: #667eea;
+    --accent-2: #764ba2;
+    --bg: #f4f5f9;
+    --sidebar-bg: #201f2e;
+    --sidebar-fg: #c9c8d8;
+    --sidebar-active: #ffffff;
+    --card-bg: #ffffff;
+    --border: #e4e4ee;
+    --text: #2d2d3a;
+    --muted: #8a8a9a;
+  }
+
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    grid-template-rows: 60px 1fr 48px;
+    grid-template-areas:
+      "header header"
+      "sidebar main"
+      "footer footer";
+  }
+
+  header.app-header {
+    grid-area: header;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%);
+    color: #fff;
+  }
+
+  header.app-header .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 17px;
+  }
+
+  header.app-header .brand .logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+  }
+
+  header.app-header .user {
+    font-size: 13px;
+    opacity: 0.9;
+  }
+
+  nav.sidebar {
+    grid-area: sidebar;
+    background: var(--sidebar-bg);
+    padding: 20px 0;
+  }
+
+  nav.sidebar ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  nav.sidebar li + li {
+    margin-top: 4px;
+  }
+
+  nav.sidebar button {
+    all: unset;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 24px;
+    color: var(--sidebar-fg);
+    font-size: 14px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+  }
+
+  nav.sidebar button:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--sidebar-active);
+  }
+
+  nav.sidebar button.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--sidebar-active);
+    border-left-color: var(--accent-1);
+  }
+
+  main.content {
+    grid-area: main;
+    padding: 28px 32px;
+    overflow-y: auto;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+  }
+
+  .page p.lead {
+    margin: 0 0 24px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(30, 30, 60, 0.04);
+  }
+
+  .card + .card {
+    margin-top: 16px;
+  }
+
+  button.primary {
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 6px 14px rgba(118, 75, 162, 0.3);
+  }
+
+  button.primary:hover { transform: translateY(-2px); }
+  button.primary:active { transform: translateY(0); }
+  button.primary:disabled { opacity: 0.7; cursor: default; transform: none; }
+
+  #apiResult {
+    margin-top: 20px;
+    min-height: 20px;
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  #apiResult.error { color: #d64545; }
+
+  #apiResult .time {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .stat {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+
+  .stat .value {
+    font-size: 26px;
+    font-weight: 700;
+  }
+
+  .stat .label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .content-item {
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0;
+  }
+
+  .content-item:last-child { border-bottom: none; }
+
+  .content-item h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+  }
+
+  .content-item p {
+    margin: 0 0 6px;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .content-item .meta {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  footer.app-footer {
+    grid-area: footer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    background: var(--card-bg);
+  }
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand"><span class="logo">D</span> Sample Docker App</div>
+    <div class="user">Signed in as admin</div>
+  </header>
+
+  <nav class="sidebar">
+    <ul>
+      <li><button class="nav-link active" data-page="dashboard">Dashboard</button></li>
+      <li><button class="nav-link" data-page="content">Content</button></li>
+      <li><button class="nav-link" data-page="about">About</button></li>
+      <li><button class="nav-link" data-page="settings">Settings</button></li>
+    </ul>
+  </nav>
+
+  <main class="content">
+    <section id="page-dashboard" class="page active">
+      <h2>Dashboard</h2>
+      <p class="lead">Overview of the app and a quick way to test the backend API.</p>
+
+      <div class="stats-row">
+        <div class="stat">
+          <div class="value" id="statContentCount">-</div>
+          <div class="label">Content items</div>
+        </div>
+        <div class="stat">
+          <div class="value">2</div>
+          <div class="label">Services running</div>
+        </div>
+        <div class="stat">
+          <div class="value">Node + Nginx</div>
+          <div class="label">Stack</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Call API</h3>
+        <p class="lead" style="margin-bottom:16px;">Frontend &amp; backend running in Docker.</p>
+        <button class="primary" id="callBtn" onclick="callApi()">Call API</button>
+        <div id="apiResult"></div>
+      </div>
+    </section>
+
+    <section id="page-content" class="page">
+      <h2>Content</h2>
+      <p class="lead">Static content served by the backend content API.</p>
+
+      <div class="card">
+        <div class="toolbar">
+          <strong>Generated content</strong>
+          <button class="primary" id="generateBtn" onclick="generateContent()">Generate New Content</button>
+        </div>
+        <div id="contentList">Loading...</div>
+      </div>
+    </section>
+
+    <section id="page-about" class="page">
+      <h2>About</h2>
+      <p class="lead">Static information about this application.</p>
+
+      <div class="card">
+        <h3 style="margin-top:0;">What is this?</h3>
+        <p>Sample Docker App is a minimal example showing a Node/Express backend and a static
+        frontend served by nginx, both packaged as separate Docker containers and wired together
+        with Docker Compose.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">Architecture</h3>
+        <p><strong>frontend</strong> — nginx serving this static HTML/JS page on port 8080.</p>
+        <p><strong>backend</strong> — Express API on port 5050, exposing <code>/api/hello</code>
+        and the <code>/api/content</code> endpoints used by this page.</p>
+      </div>
+    </section>
+
+    <section id="page-settings" class="page">
+      <h2>Settings</h2>
+      <p class="lead">Static placeholder settings for this sample app.</p>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Preferences</h3>
+        <p>This is a static demo page — settings here are not wired up to any backend state yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    &copy; 2026 Sample Docker App
+  </footer>
+
+  <script>
+    const API_BASE = 'http://localhost:5050';
+
+    document.querySelectorAll('.nav-link').forEach((btn) => {
+      btn.addEventListener('click', () => showPage(btn.dataset.page));
+    });
+
+    function showPage(name) {
+      document.querySelectorAll('.page').forEach((el) => el.classList.remove('active'));
+      document.querySelectorAll('.nav-link').forEach((el) => el.classList.remove('active'));
+      document.getElementById(`page-${name}`).classList.add('active');
+      document.querySelector(`.nav-link[data-page="${name}"]`).classList.add('active');
+      if (name === 'content') loadContent();
+    }
+
+    async function callApi() {
+      const btn = document.getElementById('callBtn');
+      const resultEl = document.getElementById('apiResult');
+      resultEl.classList.remove('error');
+      resultEl.textContent = 'Loading...';
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${API_BASE}/api/hello`);
+        const data = await res.json();
+        resultEl.innerHTML = `${data.message}<span class="time">${data.time}</span>`;
+      } catch (err) {
+        resultEl.classList.add('error');
+        resultEl.textContent = 'Error calling API: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderContentList(items) {
+      const listEl = document.getElementById('contentList');
+      document.getElementById('statContentCount').textContent = items.length;
+      if (!items.length) {
+        listEl.textContent = 'No content yet.';
+        return;
+      }
+      listEl.innerHTML = items
+        .slice()
+        .reverse()
+        .map(
+          (item) => `
+            <div class="content-item">
+              <h3>${escapeHtml(item.title)}</h3>
+              <p>${escapeHtml(item.body)}</p>
+              <div class="meta">${new Date(item.createdAt).toLocaleString()}</div>
+            </div>
+          `
+        )
+        .join('');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    async function loadContent() {
+      const listEl = document.getElementById('contentList');
+      try {
+        const res = await fetch(`${API_BASE}/api/content`);
+        const data = await res.json();
+        renderContentList(data.items);
+      } catch (err) {
+        listEl.textContent = 'Error loading content: ' + err.message;
+      }
+    }
+
+    async function generateContent() {
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${API_BASE}/api/content/generate`, { method: 'POST' });
+        if (!res.ok) throw new Error('Request failed');
+        await loadContent();
+      } catch (err) {
+        alert('Error generating content: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    loadContent();
+  </script>
+</body>
+</html>
